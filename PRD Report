@@ -1,0 +1,72 @@
+PRODUCT REQUIREMENTS DOCUMENT (PRD)
+Project Name: Jigawa State Election Intelligence System
+Platform: Multi-platform (React Native Mobile, React.js Web, Laravel 11 API)
+Document Version: 1.0
+1. Executive Summary & Product Vision
+The Jigawa State Election Intelligence System is a real-time, highly secure data collation and incident management platform. Moving away from manual data entry and generic chatter monitoring, this system focuses on hard-data, evidence-based results processing. By digitizing the capture of EC8A polling unit results at the ward level and leveraging real-time cloud architecture, the system empowers stakeholders with instantaneous, verified election data and rapid incident triage capabilities.
+2. User Personas
+The system is designed around specific roles with strict access boundaries:
+Ward Agent (Tier 1): Deployed across Jigawa’s 287 wards. Operates in low-bandwidth environments. Tasked with capturing physical EC8A forms and reporting incidents.
+War Room Supervisor (Tier 2): Based in the central command center. Responsible for verifying incoming data against captured images.
+Response Team (Tier 3): Roving security or legal personnel who receive automated dispatch alerts for field incidents.
+Executive / Principal (Tier 4): Key political stakeholders requiring a high-level, real-time "God-Mode" view of verified results and state-wide heatmaps.
+System Administrator: Manages user provisioning, system health, and emergency device unbinding.
+3. Functional Requirements
+3.1 Ward Agent Mobile App (React Native)
+Authentication: * Users log in using a pre-provisioned Agent ID and 6-digit PIN.
+Device Binding: On first login, the app captures and binds the device’s unique UUID to the agent's profile. Subsequent logins from other devices must be strictly blocked.
+Pre-Election Sync: Upon initial login, the app must download and cache all assigned polling units and ward metadata to local storage (SQLite) to ensure offline readiness.
+Data Capture (EC8A Engine):
+Camera integration to capture high-resolution images of physical EC8A forms.
+Input fields for agent to transcribe vote tallies from the form.
+Background GPS capture: Every submission must be strictly tagged with the device's current latitude and longitude.
+Offline-First Syncing: Submissions made without network coverage must be queued securely on the device and automatically transmitted to the server once a stable connection is detected.
+Incident/SOS Reporting: A dedicated interface to report disruptions (e.g., violence, material delays) with categorized tags, photo evidence, and location.
+3.2 Supervisor Verification Portal (React.js)
+Verification Queue: A real-time feed of "Pending" submissions from the field.
+Side-by-Side Review UI: Displays the captured EC8A image alongside the agent-submitted data for rapid visual comparison.
+Approval Workflow: * Approve: Changes status to verified (pushes to Executive Dashboard).
+Reject/Flag: Routes the submission to a senior verification queue or flags it for manual intervention.
+Incident Triage: A separate dashboard view to monitor SOS alerts and trigger automated dispatch protocols to Tier 3 response teams.
+3.3 Executive "God-Mode" Dashboard (React.js)
+Real-Time Live Updates: Must utilize Supabase WebSockets to update charts and maps instantly without requiring page refreshes.
+GIS Mapping: An interactive map of Jigawa State, broken down by LGA and Ward, displaying:
+Submission progress (e.g., 45% of wards reported).
+Incident heatmaps (red zones for flagged security issues).
+Data Visualization: Clean, aggregate pie charts and bar graphs of verified results only.
+3.4 Admin / Operations Portal
+Bulk User Provisioning: Ability to upload a CSV file to register all 287 Ward Agents, automatically generating their IDs and PINs.
+Device Management: Capability to manually unbind a UUID if an agent's device is verifiably lost or damaged.
+4. Non-Functional Requirements (Security & Performance)
+Requirement
+Description
+Technology / Implementation
+Data Encryption
+All data in transit and at rest must be secure.
+HTTPS/TLS 1.3 for transit; Supabase at-rest encryption.
+API Authentication
+Secure communication between portals and backend.
+Laravel Sanctum token-based authentication.
+Rate Limiting
+Protection against DDoS and brute-force attacks.
+Laravel middleware restricting API calls per IP/Token.
+Real-Time Latency
+Verified data must reflect on the executive dashboard instantly.
+Sub-second latency via Supabase Realtime Broadcast.
+Data Integrity
+Preventing spoofed submissions.
+API must validate GPS payload against Jigawa state boundaries before saving to DB.
+
+5. Technology Stack Summary
+Mobile Application: React Native (Android/iOS)
+Web Dashboards: React.js
+Web Hosting: Vercel (Edge Network)
+Backend / API Gateway: Laravel 11 (PHP 8.x)
+API Hosting: Optimized Cloud Instance (AWS EC2 or DigitalOcean via Laravel Forge)
+Database & Real-Time Engine: Supabase (Managed PostgreSQL)
+Version Control & CI/CD: GitHub / GitHub Actions
+6. Assumptions & Constraints
+Assumption: The 287 Ward Agents will be identified, vetted, and have their profiles uploaded via CSV at least 7 days prior to the election.
+Assumption: Ward Agents will perform their "first login" and initial data sync in a location with stable internet (e.g., during training) prior to deployment.
+Constraint: The mobile application must be highly optimized to run smoothly on budget Android devices with limited RAM.
+Consultant Sign-Off: This document represents the finalized technical blueprint for the system. Once approved, the engineering team can immediately begin database schema design and repository initialization.

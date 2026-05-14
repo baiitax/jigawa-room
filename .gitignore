@@ -1,0 +1,34 @@
+# ── OS / Editor ──────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# ── Laravel (jigawa-election-api) ────────────────────────────
+jigawa-election-api/.env
+jigawa-election-api/vendor/
+jigawa-election-api/storage/logs/*.log
+jigawa-election-api/bootstrap/cache/*.php
+jigawa-election-api/.phpunit.cache/
+jigawa-election-api/database/database.sqlite
+
+# ── React War Room (jigawa-war-room) ─────────────────────────
+jigawa-war-room/node_modules/
+jigawa-war-room/dist/
+jigawa-war-room/.env
+jigawa-war-room/.env.local
+jigawa-war-room/.env.production
+
+# ── Expo Agent App (jigawa-agent-app) ────────────────────────
+jigawa-agent-app/node_modules/
+jigawa-agent-app/.expo/
+jigawa-agent-app/android/
+jigawa-agent-app/ios/
+jigawa-agent-app/.env
+jigawa-agent-app/.env.local
+
+# ── Misc ──────────────────────────────────────────────────────
+*.log
+*.lock
+npm-debug.log*
