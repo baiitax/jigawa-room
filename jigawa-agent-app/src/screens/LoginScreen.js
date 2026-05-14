@@ -13,23 +13,28 @@ import {
 
 // Import our secure authentication service
 import { authService } from '../api/authService';
+import apiClient from '../api/client';
 
 export default function LoginScreen({ navigation }) {
   const [agentId, setAgentId] = useState('');
   const [pin, setPin] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
 
   const handleLogin = async () => {
     // 1. Basic Validation
     if (!agentId || !pin) {
+      setErrorMessage('');
       Alert.alert('Validation Error', 'Please enter both your Agent ID and PIN.');
       return;
     }
     if (pin.length < 6) {
+      setErrorMessage('');
       Alert.alert('Validation Error', 'Your PIN must be 6 digits.');
       return;
     }
 
+    setErrorMessage('');
     setIsLoading(true);
 
     try {
@@ -43,6 +48,7 @@ export default function LoginScreen({ navigation }) {
       
     } catch (error) {
       // 4. Handle Errors (e.g., Wrong PIN, or Device UUID mismatch)
+      setErrorMessage(error.message);
       Alert.alert('Authentication Failed', error.message);
     } finally {
       setIsLoading(false);
@@ -98,6 +104,10 @@ export default function LoginScreen({ navigation }) {
             🔒 This device will be permanently locked to your Agent ID upon your first successful login.
           </Text>
         </View>
+
+        <Text style={styles.endpointText}>API: {apiClient.defaults.baseURL}</Text>
+
+        {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
 
         {/* Login Button */}
         <TouchableOpacity 
@@ -194,6 +204,19 @@ const styles = StyleSheet.create({
     color: '#92400E',
     textAlign: 'center',
     fontWeight: '500',
+  },
+  endpointText: {
+    fontSize: 11,
+    color: '#6B7280',
+    marginBottom: 10,
+    textAlign: 'center',
+  },
+  errorText: {
+    color: '#B91C1C',
+    fontSize: 13,
+    marginBottom: 12,
+    textAlign: 'center',
+    fontWeight: '600',
   },
   button: {
     height: 55,

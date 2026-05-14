@@ -2,9 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import * as SecureStore from 'expo-secure-store';
 import CaptureScreen from './src/screens/CaptureScreen';
 import IncidentScreen from './src/screens/IncidentScreen';
+import { storage } from './src/utils/storage';
 
 // Import our screens
 import LoginScreen from './src/screens/LoginScreen';
@@ -21,7 +21,7 @@ export default function App() {
     // Check if the user is already logged in when the app starts
     const checkUserAuthentication = async () => {
       try {
-        const token = await SecureStore.getItemAsync('userToken');
+        const token = await storage.getItem('userToken');
         if (token) {
           // If a token exists, skip the Login screen
           setInitialRoute('Dashboard');

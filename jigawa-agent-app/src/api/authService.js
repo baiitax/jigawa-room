@@ -1,7 +1,7 @@
 import apiClient from './client';
-import * as SecureStore from 'expo-secure-store';
 import * as Application from 'expo-application';
 import { Platform } from 'react-native';
+import { storage } from '../utils/storage';
 
 export const authService = {
   
@@ -13,9 +13,12 @@ export const authService = {
       // 1. Extract the unique Hardware UUID
       let deviceUuid;
       if (Platform.OS === 'android') {
-        deviceUuid = Application.getAndroidId();
-      } else {
+        deviceUuid = Application.getAndroidId() || `android-${agentId}`;
+      } else if (Platform.OS === 'ios') {
         deviceUuid = await Application.getIosIdForVendorAsync();
+      } else {
+        // Web/desktop fallback keeps backend validation satisfied.
+        deviceUuid = `web-${agentId}`;
       }
 
       // 2. Send payload to Laravel
@@ -30,8 +33,8 @@ export const authService = {
         const token = response.data.data.token;
         const user = response.data.data.user;
         
-        await SecureStore.setItemAsync('userToken', token);
-        await SecureStore.setItemAsync('userData', JSON.stringify(user));
+        await storage.setItem('userToken', token);
+        await storage.setItem('userData', JSON.stringify(user));
         
         return user;
       }
@@ -40,12 +43,21 @@ export const authService = {
       if (error.response) {
         throw new Error(error.response.data.message);
       }
-      throw new Error('Network error. Please check your connection.');
+
+      if (error.code === 'ECONNABORTED') {
+        throw new Error('Request timed out. Verify API URL/network and try again.');
+      }
+
+      if (error.request) {
+        throw new Error('Cannot reach API server. Check EXPO_PUBLIC_API_URL or ensure backend is running on your LAN IP.');
+      }
+
+      throw new Error(error.message || 'Network error. Please check your connection.');
     }
   },
 
   getStoredUser: async () => {
-    const rawUser = await SecureStore.getItemAsync('userData');
+    const rawUser = await storage.getItem('userData');
     return rawUser ? JSON.parse(rawUser) : null;
   },
 
@@ -58,8 +70,8 @@ export const authService = {
     } catch {
       console.log('API logout failed, clearing local storage anyway.');
     } finally {
-      await SecureStore.deleteItemAsync('userToken');
-      await SecureStore.deleteItemAsync('userData');
+      await storage.removeItem('userToken');
+      await storage.removeItem('userData');
     }
   }
 };
